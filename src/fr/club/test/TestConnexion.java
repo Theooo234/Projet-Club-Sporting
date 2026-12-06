@@ -1,7 +1,11 @@
+package fr.club.test;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+
+import fr.club.dao.ConnexionBDD;
 
 public class TestConnexion {
 
@@ -12,8 +16,7 @@ public class TestConnexion {
 
 			Connection connexion = ConnexionBDD.getConnexion();
 			String sql = "SELECT name FROM sqlite_master WHERE type = 'table'";
-			try (Statement statement = connexion.createStatement();
-				 ResultSet resultat = statement.executeQuery(sql)) {
+			try (Statement statement = connexion.createStatement(); ResultSet resultat = statement.executeQuery(sql)) {
 				while (resultat.next()) {
 					System.out.println("- " + resultat.getString("name"));
 				}

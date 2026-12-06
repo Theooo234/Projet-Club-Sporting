@@ -1,3 +1,5 @@
+package fr.club.modele;
+
 /**
  * Classe fille d'Activite pour les sports collectifs.
  */

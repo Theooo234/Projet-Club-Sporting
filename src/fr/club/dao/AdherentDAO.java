@@ -1,3 +1,5 @@
+package fr.club.dao;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -5,6 +7,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+
+import fr.club.modele.Adherent;
 
 /**
  * Regroupe toutes les requêtes SQL de la table adherent.
@@ -63,8 +67,7 @@ public class AdherentDAO {
 	public List<Adherent> trouverTous() throws SQLException {
 		List<Adherent> adherents = new ArrayList<>();
 		String sql = "SELECT id, nom, prenom FROM adherent ORDER BY id";
-		try (PreparedStatement ps = connexion.prepareStatement(sql);
-			 ResultSet rs = ps.executeQuery()) {
+		try (PreparedStatement ps = connexion.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
 				adherents.add(convertir(rs));
 			}

@@ -1,3 +1,4 @@
+package fr.club.modele;
 
 /**
  * Classe abstraite représentant une activité sportive du club.

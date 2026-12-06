@@ -1,9 +1,19 @@
+package fr.club.service;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import fr.club.dao.ActiviteDAO;
+import fr.club.dao.AdherentDAO;
+import fr.club.dao.InscriptionDAO;
+import fr.club.dao.SeanceDAO;
+import fr.club.modele.Activite;
+import fr.club.modele.Adherent;
+import fr.club.modele.Seance;
 
 /**
  * Gère les adhérents, les activités, les séances et les inscriptions du club,

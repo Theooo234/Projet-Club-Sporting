@@ -1,3 +1,5 @@
+package fr.club.dao;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -30,30 +32,20 @@ public class ConnexionBDD {
 	 */
 	public static void creerTables() throws SQLException {
 		String[] requetes = {
-			"CREATE TABLE IF NOT EXISTS adherent ("
-				+ "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-				+ "nom TEXT NOT NULL, "
-				+ "prenom TEXT NOT NULL)",
+				"CREATE TABLE IF NOT EXISTS adherent (" + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+						+ "nom TEXT NOT NULL, " + "prenom TEXT NOT NULL)",
 
-			"CREATE TABLE IF NOT EXISTS activite ("
-				+ "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-				+ "nom TEXT NOT NULL, "
-				+ "description TEXT, "
-				+ "type TEXT NOT NULL, "
-				+ "nb_joueurs INTEGER, "
-				+ "materiel TEXT)",
+				"CREATE TABLE IF NOT EXISTS activite (" + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+						+ "nom TEXT NOT NULL, " + "description TEXT, " + "type TEXT NOT NULL, " + "nb_joueurs INTEGER, "
+						+ "materiel TEXT)",
 
-			"CREATE TABLE IF NOT EXISTS seance ("
-				+ "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-				+ "activite_id INTEGER NOT NULL REFERENCES activite(id), "
-				+ "horaire TEXT NOT NULL, "
-				+ "capacite_max INTEGER NOT NULL)",
+				"CREATE TABLE IF NOT EXISTS seance (" + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+						+ "activite_id INTEGER NOT NULL REFERENCES activite(id), " + "horaire TEXT NOT NULL, "
+						+ "capacite_max INTEGER NOT NULL)",
 
-			"CREATE TABLE IF NOT EXISTS inscription ("
-				+ "adherent_id INTEGER NOT NULL REFERENCES adherent(id), "
-				+ "seance_id INTEGER NOT NULL REFERENCES seance(id), "
-				+ "PRIMARY KEY (adherent_id, seance_id))"
-		};
+				"CREATE TABLE IF NOT EXISTS inscription (" + "adherent_id INTEGER NOT NULL REFERENCES adherent(id), "
+						+ "seance_id INTEGER NOT NULL REFERENCES seance(id), "
+						+ "PRIMARY KEY (adherent_id, seance_id))" };
 
 		try (Statement statement = getConnexion().createStatement()) {
 			for (String sql : requetes) {

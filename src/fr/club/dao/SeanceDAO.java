@@ -1,3 +1,5 @@
+package fr.club.dao;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -5,6 +7,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+
+import fr.club.modele.Activite;
+import fr.club.modele.Seance;
 
 /**
  * Regroupe toutes les requêtes SQL de la table seance. Utilise ActiviteDAO pour
@@ -24,8 +29,8 @@ public class SeanceDAO {
 	}
 
 	/**
-	 * Enregistre une séance et la retourne avec l'id généré par la base.
-	 * L'activité de la séance doit déjà être enregistrée dans la base.
+	 * Enregistre une séance et la retourne avec l'id généré par la base. L'activité
+	 * de la séance doit déjà être enregistrée dans la base.
 	 */
 	public Seance ajouter(Seance seance) throws SQLException {
 		String sql = "INSERT INTO seance (activite_id, horaire, capacite_max) VALUES (?, ?, ?)";
@@ -67,8 +72,7 @@ public class SeanceDAO {
 	public List<Seance> trouverToutes() throws SQLException {
 		List<Seance> seances = new ArrayList<>();
 		String sql = "SELECT id, activite_id, horaire, capacite_max FROM seance ORDER BY id";
-		try (PreparedStatement ps = connexion.prepareStatement(sql);
-			 ResultSet rs = ps.executeQuery()) {
+		try (PreparedStatement ps = connexion.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
 				seances.add(convertir(rs));
 			}

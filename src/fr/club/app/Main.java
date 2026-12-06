@@ -1,5 +1,15 @@
+package fr.club.app;
+
 import java.sql.SQLException;
 import java.util.Scanner;
+
+import fr.club.dao.ConnexionBDD;
+import fr.club.modele.Activite;
+import fr.club.modele.ActiviteCollective;
+import fr.club.modele.ActiviteIndividuelle;
+import fr.club.modele.Adherent;
+import fr.club.modele.Seance;
+import fr.club.service.GestionClub;
 
 /**
  * Point d'entrée de l'application. Se connecte à la base, affiche le menu, lit

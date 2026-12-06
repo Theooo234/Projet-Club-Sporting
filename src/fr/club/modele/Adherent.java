@@ -1,3 +1,4 @@
+package fr.club.modele;
 
 /**
  * Représente un adhérent du club sportif.

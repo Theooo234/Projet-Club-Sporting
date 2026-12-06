@@ -1,3 +1,5 @@
+package fr.club.dao;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -6,6 +8,10 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
+
+import fr.club.modele.Activite;
+import fr.club.modele.ActiviteCollective;
+import fr.club.modele.ActiviteIndividuelle;
 
 /**
  * Regroupe toutes les requêtes SQL de la table activite. Une seule table sert
@@ -23,8 +29,8 @@ public class ActiviteDAO {
 	}
 
 	/**
-	 * Enregistre une activité (collective ou individuelle) et la retourne avec
-	 * l'id généré par la base.
+	 * Enregistre une activité (collective ou individuelle) et la retourne avec l'id
+	 * généré par la base.
 	 */
 	public Activite ajouter(Activite activite) throws SQLException {
 		String sql = "INSERT INTO activite (nom, description, type, nb_joueurs, materiel) VALUES (?, ?, ?, ?, ?)";
@@ -75,8 +81,7 @@ public class ActiviteDAO {
 	public List<Activite> trouverToutes() throws SQLException {
 		List<Activite> activites = new ArrayList<>();
 		String sql = "SELECT * FROM activite ORDER BY id";
-		try (PreparedStatement ps = connexion.prepareStatement(sql);
-			 ResultSet rs = ps.executeQuery()) {
+		try (PreparedStatement ps = connexion.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
 				activites.add(convertir(rs));
 			}
