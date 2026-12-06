@@ -1,16 +1,26 @@
+import java.sql.SQLException;
 import java.util.Scanner;
 
 /**
- * Point d'entrée de l'application. Affiche le menu, lit les choix de
- * l'utilisateur et appelle GestionClub.
+ * Point d'entrée de l'application. Se connecte à la base, affiche le menu, lit
+ * les choix de l'utilisateur et appelle GestionClub.
  */
 public class Main {
 
 	private static Scanner scanner = new Scanner(System.in);
-	private static GestionClub club = new GestionClub();
+	private static GestionClub club;
 
 	public static void main(String[] args) {
-		initialiserDonnees();
+		try {
+			ConnexionBDD.creerTables();
+			club = new GestionClub(ConnexionBDD.getConnexion());
+			if (club.estVide()) {
+				initialiserDonnees();
+			}
+		} catch (SQLException e) {
+			System.out.println("Impossible de se connecter à la base : " + e.getMessage());
+			return;
+		}
 
 		int choix;
 		do {
@@ -51,10 +61,13 @@ public class Main {
 				}
 			} catch (IllegalArgumentException e) {
 				System.out.println("Erreur : " + e.getMessage());
+			} catch (SQLException e) {
+				System.out.println("Erreur base de données : " + e.getMessage());
 			}
 
 		} while (choix != 0);
 
+		ConnexionBDD.fermer();
 		scanner.close();
 	}
 
@@ -100,13 +113,12 @@ public class Main {
 	}
 
 	/**
-	 * Demande le nom et le prénom, puis ajoute l'adhérent au club.
+	 * Demande le nom et le prénom, puis enregistre l'adhérent.
 	 */
-	private static void ajouterAdherent() {
+	private static void ajouterAdherent() throws SQLException {
 		String nom = lireTexte("Nom : ");
 		String prenom = lireTexte("Prénom : ");
-		Adherent adherent = new Adherent(nom, prenom);
-		club.ajouterAdherent(adherent);
+		Adherent adherent = club.ajouterAdherent(new Adherent(nom, prenom));
 		System.out.println("Adhérent ajouté : " + adherent);
 	}
 
@@ -114,7 +126,7 @@ public class Main {
 	 * Affiche les adhérents et les séances disponibles, puis inscrit l'adhérent
 	 * choisi à la séance choisie.
 	 */
-	private static void inscrire() {
+	private static void inscrire() throws SQLException {
 		club.afficherAdherents();
 		int idAdherent = lireEntier("Numéro de l'adhérent : ");
 		club.afficherSeancesDisponibles();
@@ -126,7 +138,7 @@ public class Main {
 	/**
 	 * Affiche les séances et leurs inscrits, puis désinscrit l'adhérent choisi.
 	 */
-	private static void desinscrire() {
+	private static void desinscrire() throws SQLException {
 		club.afficherSeances();
 		int idSeance = lireEntier("Numéro de la séance : ");
 		club.afficherInscrits(idSeance);
@@ -145,18 +157,14 @@ public class Main {
 	}
 
 	/**
-	 * Crée quelques activités, séances et adhérents de départ, pour que le menu
-	 * ne soit pas vide au lancement.
+	 * Enregistre des activités, séances et adhérents de départ. Appelée uniquement
+	 * quand la base est vide (premier lancement).
 	 */
-	private static void initialiserDonnees() {
-		Activite foot = new ActiviteCollective("Football", "Match du jeudi", 11);
-		Activite basket = new ActiviteCollective("Basket", "Entraînement", 5);
-		Activite yoga = new ActiviteIndividuelle("Yoga", "Détente", "Tapis");
-		Activite tennis = new ActiviteIndividuelle("Tennis", "Cours débutant", "Raquette");
-		club.ajouterActivite(foot);
-		club.ajouterActivite(basket);
-		club.ajouterActivite(yoga);
-		club.ajouterActivite(tennis);
+	private static void initialiserDonnees() throws SQLException {
+		Activite foot = club.ajouterActivite(new ActiviteCollective("Football", "Match du jeudi", 11));
+		Activite basket = club.ajouterActivite(new ActiviteCollective("Basket", "Entraînement", 5));
+		Activite yoga = club.ajouterActivite(new ActiviteIndividuelle("Yoga", "Détente", "Tapis"));
+		Activite tennis = club.ajouterActivite(new ActiviteIndividuelle("Tennis", "Cours débutant", "Raquette"));
 
 		club.ajouterSeance(new Seance(foot, "Jeudi 18h00", 22));
 		club.ajouterSeance(new Seance(basket, "Mardi 19h00", 10));

@@ -1,25 +1,72 @@
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Gère les adhérents, les activités, les séances et les inscriptions du club.
- * pour séparer l'affichage de la logique métier.
+ * Gère les adhérents, les activités, les séances et les inscriptions du club,
+ * pour séparer l'affichage de la logique métier. Les données sont enregistrées
+ * en base grâce aux DAO, et gardées en mémoire pour l'affichage.
  */
 public class GestionClub {
-	private Map<Integer, Adherent> adherents = new HashMap<>();
+	private Map<Integer, Adherent> adherents = new LinkedHashMap<>();
 	private List<Activite> activites = new ArrayList<>();
 	private List<Seance> seances = new ArrayList<>();
 
+	private final AdherentDAO adherentDAO;
+	private final ActiviteDAO activiteDAO;
+	private final SeanceDAO seanceDAO;
+	private final InscriptionDAO inscriptionDAO;
+
 	/**
-	 * Ajoute un adhérent au club. Il est rangé dans la Map avec son id comme clé.
+	 * Crée les DAO avec la connexion, puis charge toutes les données de la base.
 	 */
-	public void ajouterAdherent(Adherent adherent) {
+	public GestionClub(Connection connexion) throws SQLException {
+		this.adherentDAO = new AdherentDAO(connexion);
+		this.activiteDAO = new ActiviteDAO(connexion);
+		this.seanceDAO = new SeanceDAO(connexion, activiteDAO);
+		this.inscriptionDAO = new InscriptionDAO(connexion);
+		chargerDonnees();
+	}
+
+	/**
+	 * Lit la base et remplit la Map et les listes en mémoire. Remet aussi chaque
+	 * adhérent dans les séances où il est inscrit.
+	 */
+	private void chargerDonnees() throws SQLException {
+		for (Adherent adherent : adherentDAO.trouverTous()) {
+			adherents.put(adherent.getId(), adherent);
+		}
+		activites.addAll(activiteDAO.trouverToutes());
+		seances.addAll(seanceDAO.trouverToutes());
+
+		for (Seance seance : seances) {
+			for (int idAdherent : inscriptionDAO.trouverAdherentsDeSeance(seance.getId())) {
+				seance.inscrire(adherents.get(idAdherent));
+			}
+		}
+	}
+
+	/**
+	 * Retourne true si aucune activité n'existe encore (base vide).
+	 */
+	public boolean estVide() {
+		return activites.isEmpty();
+	}
+
+	/**
+	 * Enregistre un adhérent en base, puis l'ajoute en mémoire. Retourne l'adhérent
+	 * avec l'id donné par la base.
+	 */
+	public Adherent ajouterAdherent(Adherent adherent) throws SQLException {
 		if (adherent == null) {
 			throw new IllegalArgumentException("Adhérent invalide");
 		}
-		adherents.put(adherent.getId(), adherent);
+		Adherent enregistre = adherentDAO.ajouter(adherent);
+		adherents.put(enregistre.getId(), enregistre);
+		return enregistre;
 	}
 
 	/**
@@ -48,13 +95,16 @@ public class GestionClub {
 	}
 
 	/**
-	 * Ajoute une activité au club.
+	 * Enregistre une activité en base, puis l'ajoute en mémoire. Retourne
+	 * l'activité avec l'id donné par la base.
 	 */
-	public void ajouterActivite(Activite activite) {
+	public Activite ajouterActivite(Activite activite) throws SQLException {
 		if (activite == null) {
 			throw new IllegalArgumentException("Activité invalide");
 		}
-		activites.add(activite);
+		Activite enregistree = activiteDAO.ajouter(activite);
+		activites.add(enregistree);
+		return enregistree;
 	}
 
 	/**
@@ -71,13 +121,16 @@ public class GestionClub {
 	}
 
 	/**
-	 * Ajoute une séance au club.
+	 * Enregistre une séance en base, puis l'ajoute en mémoire. Retourne la séance
+	 * avec l'id donné par la base.
 	 */
-	public void ajouterSeance(Seance seance) {
+	public Seance ajouterSeance(Seance seance) throws SQLException {
 		if (seance == null) {
 			throw new IllegalArgumentException("Séance invalide");
 		}
-		seances.add(seance);
+		Seance enregistree = seanceDAO.ajouter(seance);
+		seances.add(enregistree);
+		return enregistree;
 	}
 
 	/**
@@ -123,21 +176,36 @@ public class GestionClub {
 	}
 
 	/**
-	 * Inscrit un adhérent à une séance à partir de leurs id. 
+	 * Inscrit un adhérent à une séance à partir de leurs id. Seance.inscrire
+	 * vérifie d'abord les règles (complet, doublon), puis l'inscription est
+	 * enregistrée en base. Si la base échoue, on annule l'inscription en mémoire.
 	 */
-	public void inscrire(int idAdherent, int idSeance) {
+	public void inscrire(int idAdherent, int idSeance) throws SQLException {
 		Adherent adherent = trouverAdherent(idAdherent);
 		Seance seance = trouverSeance(idSeance);
 		seance.inscrire(adherent);
+		try {
+			inscriptionDAO.ajouter(idAdherent, idSeance);
+		} catch (SQLException e) {
+			seance.desinscrire(adherent);
+			throw e;
+		}
 	}
 
 	/**
-	 * Désinscrit un adhérent d'une séance à partir de leurs id.
+	 * Désinscrit un adhérent d'une séance à partir de leurs id, en mémoire et en
+	 * base.
 	 */
-	public void desinscrire(int idAdherent, int idSeance) {
+	public void desinscrire(int idAdherent, int idSeance) throws SQLException {
 		Adherent adherent = trouverAdherent(idAdherent);
 		Seance seance = trouverSeance(idSeance);
 		seance.desinscrire(adherent);
+		try {
+			inscriptionDAO.supprimer(idAdherent, idSeance);
+		} catch (SQLException e) {
+			seance.inscrire(adherent);
+			throw e;
+		}
 	}
 
 	/**

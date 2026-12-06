@@ -6,14 +6,16 @@ public class Adherent {
 	private int id;
 	private String nom;
 	private String prenom;
-	private static int compteur = 0;
 
 	/**
-	 * Initialise un nouvel adhérent avec un id généré automatiquement, son nom et
-	 * son prénom.
+	 * Crée un nouvel adhérent, pas encore enregistré en base (id = 0). C'est la
+	 * base qui lui donnera son vrai id. Empêche un nom ou un prénom vide.
 	 */
 	public Adherent(final String nom, final String prenom) {
-		this.id = ++compteur;
+		if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+			throw new IllegalArgumentException("Le nom et le prénom sont obligatoires");
+		}
+		this.id = 0;
 		this.nom = nom;
 		this.prenom = prenom;
 	}

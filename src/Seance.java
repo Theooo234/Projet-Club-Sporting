@@ -11,13 +11,12 @@ public class Seance {
 	private String horaire;
 	private int capaciteMax;
 	private List<Adherent> inscrits = new ArrayList<>();
-	private static int compteur = 0;
 
 	/**
 	 * Initialise une séance avec son activité, son horaire et sa capacité
-	 * maximale. L'id est généré automatiquement et la séance commence sans
-	 * inscrit. Empêche une séance sans activité ou avec une capacité nulle ou
-	 * négative.
+	 * maximale.L'id vaut 0 tant que la séance n'est pas enregistrée en base et la
+	 * séance commence sans inscrit. Empêche une séance sans activité ou avec une
+	 * capacité nulle ou négative.
 	 */
 	public Seance(Activite activite, String horaire, int capaciteMax) {
 		if (activite == null) {
@@ -26,15 +25,15 @@ public class Seance {
 		if (capaciteMax <= 0) {
 			throw new IllegalArgumentException("La capacité doit être positive");
 		}
-		this.id = ++compteur;
+		this.id = 0;
 		this.activite = activite;
 		this.horaire = horaire;
 		this.capaciteMax = capaciteMax;
 	}
-	
+
 	/**
-	 * Recrée une séance lue depuis la base de données, avec son id. Garde les
-	 * mêmes vérifications que l'autre constructeur.
+	 * Recrée une séance lue depuis la base de données, avec son id. Garde les mêmes
+	 * vérifications que l'autre constructeur.
 	 */
 	public Seance(int id, Activite activite, String horaire, int capaciteMax) {
 		if (activite == null) {
@@ -99,8 +98,8 @@ public class Seance {
 	}
 
 	/**
-	 * Retourne true si l'adhérent est déjà inscrit à la séance. Utilise le
-	 * equals d'Adherent, donc la comparaison se fait sur l'id.
+	 * Retourne true si l'adhérent est déjà inscrit à la séance. Utilise le equals
+	 * d'Adherent, donc la comparaison se fait sur l'id.
 	 */
 	public boolean estInscrit(Adherent adherent) {
 		return inscrits.contains(adherent);
@@ -149,8 +148,8 @@ public class Seance {
 	}
 
 	/**
-	 * Affiche la liste des adhérents inscrits, ou "Aucun inscrit" si la séance
-	 * est vide.
+	 * Affiche la liste des adhérents inscrits, ou "Aucun inscrit" si la séance est
+	 * vide.
 	 */
 	public void afficherInscrits() {
 		if (inscrits.isEmpty()) {
