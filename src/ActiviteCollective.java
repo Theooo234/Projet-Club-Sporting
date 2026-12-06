@@ -1,14 +1,13 @@
 /**
- * Classe fille d'activite
+ * Classe fille d'Activite pour les sports collectifs.
  */
-
 public class ActiviteCollective extends Activite {
 
 	private int nbJoueursEquipe;
 
 	/**
-	 * Initialise une Activite collective avec son nom, sa description venant du
-	 * constructeur parent et ajout du nb de joueurs .
+	 * Initialise une activité collective avec son nom et sa description (venant du
+	 * constructeur parent), et ajoute le nombre de joueurs.
 	 */
 	public ActiviteCollective(String nom, String description, int nbJoueursEquipe) {
 		super(nom, description);
@@ -16,14 +15,22 @@ public class ActiviteCollective extends Activite {
 	}
 
 	/**
-	 * getter nb joueur
+	 * Recrée une activité collective lue depuis la base de données, avec son id.
+	 */
+	public ActiviteCollective(int id, String nom, String description, int nbJoueursEquipe) {
+		super(id, nom, description);
+		this.nbJoueursEquipe = nbJoueursEquipe;
+	}
+
+	/**
+	 * Getter du nombre de joueurs par équipe.
 	 */
 	public int getNbJoueursEquipe() {
 		return this.nbJoueursEquipe;
 	}
 
 	/**
-	 * redefinition getter type pour mettre collectif
+	 * Redéfinition de getType pour renvoyer "Collectif".
 	 */
 	@Override
 	public String getType() {
@@ -31,7 +38,7 @@ public class ActiviteCollective extends Activite {
 	}
 
 	/**
-	 * redefinition toString venant du parent avec le nb de joueur equipe en plus
+	 * Redéfinition du toString du parent, avec le nombre de joueurs en plus.
 	 */
 	@Override
 	public String toString() {

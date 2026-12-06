@@ -31,6 +31,23 @@ public class Seance {
 		this.horaire = horaire;
 		this.capaciteMax = capaciteMax;
 	}
+	
+	/**
+	 * Recrée une séance lue depuis la base de données, avec son id. Garde les
+	 * mêmes vérifications que l'autre constructeur.
+	 */
+	public Seance(int id, Activite activite, String horaire, int capaciteMax) {
+		if (activite == null) {
+			throw new IllegalArgumentException("Une séance doit avoir une activité");
+		}
+		if (capaciteMax <= 0) {
+			throw new IllegalArgumentException("La capacité doit être positive");
+		}
+		this.id = id;
+		this.activite = activite;
+		this.horaire = horaire;
+		this.capaciteMax = capaciteMax;
+	}
 
 	/**
 	 * Retourne l'id de la séance.
